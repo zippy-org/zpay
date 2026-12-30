@@ -1,0 +1,20 @@
+# Local development infrastructure: Postgres + an EVM devnet (anvil) + bitcoind regtest.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: zpay
+      POSTGRES_PASSWORD: zpay
+      POSTGRES_DB: zpay
+    ports: ["5434:5432"]
+    volumes: [zpay-dev-pg:/var/lib/postgresql/data]
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:stable
+    entrypoint: ["anvil", "--host", "0.0.0.0", "--chain-id", "31337", "--block-time", "1"]
+    ports: ["8545:8545"]
+  bitcoind:
+    image: lncm/bitcoind:v28.0
+    command: ["-regtest", "-server", "-rpcbind=0.0.0.0", "-rpcallowip=0.0.0.0/0", "-rpcuser=zpay", "-rpcpassword=zpay", "-fallbackfee=0.0002", "-txindex=1"]
+    ports: ["18443:18443"]
+volumes:
+  zpay-dev-pg:

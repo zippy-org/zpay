@@ -1,0 +1,1706 @@
+/*
+ * Stripe Checkout replica. Values measured on live checkout.stripe.com pages
+ * (1440px and 390px viewports). Mobile first, two columns from 992px.
+ */
+
+.root {
+  --text: rgba(26, 26, 26, 0.9);
+  --text-strong: rgb(26, 26, 26);
+  --text-secondary: rgba(26, 26, 26, 0.7);
+  --text-tertiary: rgba(26, 26, 26, 0.6);
+  --text-footer: rgba(26, 26, 26, 0.8);
+  --placeholder: rgba(26, 26, 26, 0.5);
+  --hairline: rgba(26, 26, 26, 0.1);
+  --text-quaternary: rgba(26, 26, 26, 0.4);
+  --text-disabled: rgba(26, 26, 26, 0.3);
+  --fill: rgba(26, 26, 26, 0.05);
+  --surface: rgb(255, 255, 255);
+  --surface-subtle: rgb(247, 247, 247);
+  --input-ring: rgb(224, 224, 224);
+  --radio-ring: rgba(26, 26, 26, 0.35);
+  --input-shadow: var(--input-ring) 0px 0px 0px 1px, rgba(0, 0, 0, 0.07) 0px 2px 4px 0px,
+    rgba(0, 0, 0, 0.05) 0px 1px 1.5px 0px;
+  --focus-shadow: rgba(50, 151, 211, 0.7) 0px 0px 0px 1px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px,
+    rgba(50, 151, 211, 0.3) 0px 0px 0px 4px;
+  --input-height: 44px;
+  --input-font: 16px;
+  --input-line: 24px;
+
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--panel-bg);
+  color: var(--text);
+  font-family: var(--zp-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, sans-serif);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: normal;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+:where(.root) *,
+:where(.root) *::before,
+:where(.root) *::after {
+  box-sizing: border-box;
+  border-color: currentColor;
+}
+
+:where(.root) h1,
+:where(.root) h2,
+:where(.root) h3,
+:where(.root) p {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+
+:where(.root) button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+:where(.root) input,
+:where(.root) select {
+  margin: 0;
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+:where(.root) img {
+  display: block;
+  max-width: none;
+}
+
+:where(.root) svg {
+  display: block;
+  flex: none;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+/* ---------- Business header ---------- */
+
+.overview {
+  color: var(--panel-text);
+  background: var(--panel-bg);
+}
+
+.header {
+  position: relative;
+  z-index: 30;
+  height: 60px;
+  padding: 16px;
+  background: var(--panel-bg);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 412px;
+  height: 28px;
+  margin: 0 auto;
+}
+
+.businessLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 28px;
+  padding-left: 20px;
+  color: var(--panel-text);
+  text-decoration: none;
+}
+
+.backArrow {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  color: var(--panel-subtle);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.backLabel {
+  position: absolute;
+  top: 5px;
+  left: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+
+.businessIdentity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.businessLink:hover .backArrow {
+  color: var(--panel-text);
+  transform: translateX(-2px);
+}
+
+.businessLink:hover .backLabel {
+  opacity: 1;
+  transform: none;
+}
+
+.businessLink:hover .businessIdentity {
+  opacity: 0;
+  transform: translateX(8px);
+}
+
+.businessLogo {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 100%;
+  background: var(--surface);
+  box-shadow: rgba(50, 50, 93, 0.1) 0px 2px 5px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px;
+}
+
+.businessLogoImage {
+  width: 28px;
+  height: 28px;
+  border-radius: 100%;
+  object-fit: cover;
+}
+
+.businessInitial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.businessName {
+  margin-left: 8px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.viewDetails {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 28px;
+  margin-left: 16px;
+  color: var(--panel-text);
+}
+
+.viewDetailsLabel {
+  font-size: 13px;
+  line-height: 14.95px;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--panel-subtle);
+  text-underline-offset: 3px;
+}
+
+.viewDetailsChevron {
+  margin-left: 8px;
+  transition: transform 0.2s ease;
+}
+
+.viewDetailsOpen .viewDetailsChevron,
+.chevronUp {
+  transform: rotate(180deg);
+}
+
+/* ---------- Summary ---------- */
+
+.overviewBody {
+  max-width: 412px;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+  text-align: center;
+}
+
+.mobileProductImage {
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 16px;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  object-fit: cover;
+}
+
+.imagePlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fill);
+  color: var(--text-disabled);
+}
+
+.summaryTitle {
+  color: var(--panel-muted);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20.8px;
+}
+
+.summaryAmountRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.summaryAmount {
+  color: var(--panel-text);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36.4px;
+  letter-spacing: -0.48px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryInterval {
+  margin-left: 8px;
+  color: var(--panel-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18.2px;
+  letter-spacing: -0.48px;
+  white-space: nowrap;
+}
+
+.summaryTrialNote {
+  margin-top: 4px;
+  color: var(--panel-muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+}
+
+.mobileExtras {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mobileDescription {
+  color: var(--panel-muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+}
+
+.summaryAction,
+.mobilePromo.promoButton {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  background: var(--panel-fill);
+  color: var(--panel-strong);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16.1px;
+  transition: background 0.15s ease;
+}
+
+.mobileDescription + .summaryAction,
+.mobileDescription + .mobilePromo {
+  margin-top: 12px;
+}
+
+.summaryAction:hover,
+.mobilePromo.promoButton:hover {
+  background: var(--panel-fill-hover);
+}
+
+.summaryActionChevron {
+  margin-left: 8px;
+  transition: transform 0.2s ease;
+}
+
+.promoChevron {
+  margin-left: 8px;
+}
+
+.mobilePromo.promoEntry {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.desktopDetails {
+  display: none;
+}
+
+/* Mobile order-details sheet (opened from "Détails"). */
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.3);
+  animation: fadeIn 0.2s ease;
+}
+
+.sheet {
+  position: absolute;
+  top: 60px;
+  right: 0;
+  left: 0;
+  z-index: 25;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 8px 16px 24px;
+  background: var(--panel-bg);
+  box-shadow: rgba(0, 0, 0, 0.12) 0px 12px 24px 0px;
+  text-align: left;
+  animation: sheetIn 0.25s ease;
+}
+
+.sheet .orderDetails {
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+/* ---------- Line items & totals ---------- */
+
+.lineItems {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lineItem {
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.lineItemImage {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  margin-right: 16px;
+  border-radius: calc(4px * var(--zp-r-scale, 1));
+  object-fit: cover;
+}
+
+.lineItemBody {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.lineItemTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.lineItemName {
+  min-width: 0;
+  overflow: hidden;
+  margin-right: 16px;
+  color: var(--panel-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lineItemAmount {
+  flex: none;
+  color: var(--panel-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+  letter-spacing: -0.48px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.lineItemDescription {
+  margin-right: 20px;
+  overflow: hidden;
+  color: var(--panel-muted);
+  font-size: 12px;
+  line-height: 15.6px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lineItemMeta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--panel-muted);
+  font-size: 12px;
+  line-height: 15.6px;
+}
+
+.lineItemMetaLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lineItemMetaRight {
+  margin-left: 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.totals {
+  margin-top: 18px;
+}
+
+.totalsIndented {
+  margin-left: 58px;
+}
+
+.subtotalSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--panel-border);
+}
+
+.totalSection {
+  padding-top: 16px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.totalSection .totalRow {
+  align-items: center;
+}
+
+.totalSpacer {
+  height: 16px;
+}
+
+.totalRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.totalLabel {
+  color: var(--panel-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+}
+
+.totalSub {
+  margin-top: 2px;
+  color: var(--panel-muted);
+  font-size: 12px;
+  line-height: 15.6px;
+}
+
+.totalAmount,
+.totalAmountStrong,
+.totalAmountMuted {
+  flex: none;
+  margin-left: 16px;
+  color: var(--panel-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+  letter-spacing: -0.48px;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalAmountStrong {
+  font-weight: 600;
+}
+
+.totalAmountMuted {
+  color: var(--panel-muted);
+  line-height: 28px;
+}
+
+.totalDueAmount {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20.8px;
+}
+
+.discountChip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  background: var(--panel-fill);
+  color: var(--panel-strong);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+}
+
+.discountTag {
+  margin-right: 6px;
+  color: var(--panel-muted);
+}
+
+.discountClose {
+  margin-left: 8px;
+  color: var(--panel-muted);
+}
+
+.promoRow {
+  display: flex;
+}
+
+.promoButton {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 8px 12px;
+  border-radius: calc(12px * var(--zp-r-scale, 1));
+  background: var(--panel-fill);
+  color: var(--panel-strong);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.promoButton:hover {
+  background: var(--panel-fill-hover);
+}
+
+.promoEntry {
+  width: 100%;
+}
+
+.promoField {
+  position: relative;
+}
+
+.promoInput {
+  display: block;
+  width: 100%;
+  height: 36px;
+  padding: 8px 72px 8px 12px;
+  border: 0;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  outline: none;
+  background: var(--surface);
+  box-shadow: var(--focus-shadow);
+  color: var(--text-strong);
+  font-size: 14px;
+  line-height: 18.2px;
+  appearance: none;
+}
+
+.promoInput::placeholder {
+  color: var(--placeholder);
+}
+
+.promoApply {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: calc(4px * var(--zp-r-scale, 1));
+  color: rgb(0, 116, 212);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.promoApply:disabled {
+  color: var(--text-quaternary);
+  cursor: default;
+}
+
+.promoError {
+  margin-top: 6px;
+  color: rgb(220, 39, 39);
+  font-size: 13px;
+  line-height: 16.9px;
+  text-align: left;
+}
+
+/* ---------- Payment column ---------- */
+
+.payment {
+  flex: 1 0 auto;
+  padding: 24px 16px;
+  background: var(--surface);
+  box-shadow: var(--panel-payment-shadow);
+  color: var(--text);
+}
+
+.paymentInner {
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.express {
+  margin-bottom: 0;
+}
+
+.expressButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.expressButton {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 55px;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  transition: filter 0.15s ease;
+}
+
+.expressButton:hover {
+  filter: brightness(0.94);
+}
+
+.applePay {
+  background: rgb(0, 0, 0);
+  color: rgb(255, 255, 255);
+}
+
+.linkButton {
+  background: rgb(0, 214, 111);
+  color: rgb(1, 30, 15);
+}
+
+.linkButtonText {
+  margin-right: 7px;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.linkMark {
+  margin-top: 1px;
+}
+
+.divider {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.dividerLine {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--hairline);
+}
+
+.dividerText {
+  position: relative;
+  padding: 0 8px;
+  background: var(--surface);
+  color: var(--text-tertiary);
+  font-size: 14px;
+  line-height: 18.2px;
+  text-transform: uppercase;
+}
+
+.section {
+  margin-top: 0;
+}
+
+.section.afterExpress {
+  margin-top: 15px;
+}
+
+.section.afterContact {
+  margin-top: 28px;
+}
+
+.contactSection {
+  margin-top: 0;
+}
+
+.contactSection.afterExpress {
+  margin-top: 15px;
+}
+
+.contactHeading {
+  display: none;
+  padding-bottom: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20.8px;
+}
+
+.sectionHeading {
+  margin-bottom: 16px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20.8px;
+}
+
+.readOnly {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding-right: 16px;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  background: var(--surface-subtle);
+  box-shadow: var(--input-shadow);
+}
+
+.readOnlyLabel {
+  flex: none;
+  width: 31.6%;
+  padding-left: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16.9px;
+}
+
+.readOnlyValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-right: 8px;
+  font-size: 14px;
+  line-height: 18.2px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.readOnlyAction {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 15.6px;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.paymentMethodSection {
+  margin-top: 29px;
+}
+
+.field {
+  display: block;
+}
+
+.fieldSpaced {
+  margin-top: 16px;
+}
+
+.fieldLabel {
+  display: flex;
+  align-items: center;
+  height: 21px;
+  margin-bottom: 4px;
+}
+
+.fieldLabel span {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16.9px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+}
+
+.row > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.relative {
+  position: relative;
+}
+
+.flex1 {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.input {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--input-height);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  outline: none;
+  background: var(--surface);
+  box-shadow: var(--input-shadow);
+  color: var(--text);
+  font-size: var(--input-font);
+  font-weight: 400;
+  line-height: var(--input-line);
+  appearance: none;
+  -webkit-appearance: none;
+  transition: box-shadow 0.08s ease-in, color 0.08s ease-in;
+}
+
+.input::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+.input:focus {
+  z-index: 2;
+  box-shadow: var(--focus-shadow);
+}
+
+.gTop {
+  border-radius: calc(6px * var(--zp-r-scale, 1)) calc(6px * var(--zp-r-scale, 1)) 0 0;
+}
+
+.gMiddle {
+  border-radius: 0;
+}
+
+.gBottom {
+  border-radius: 0 0 calc(6px * var(--zp-r-scale, 1)) calc(6px * var(--zp-r-scale, 1));
+}
+
+.gBottomLeft {
+  border-radius: 0 0 0 calc(6px * var(--zp-r-scale, 1));
+}
+
+.gBottomRight {
+  border-radius: 0 0 calc(6px * var(--zp-r-scale, 1)) 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.selectWrap {
+  position: relative;
+  background: transparent;
+}
+
+.selectWrap:focus-within {
+  z-index: 2;
+}
+
+.select {
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+.select:-moz-focusring {
+  color: transparent;
+  text-shadow: 0 0 0 var(--text);
+}
+
+.selectArrow {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  z-index: 3;
+  margin-top: -6px;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.phoneWrap {
+  position: relative;
+}
+
+.phoneWrap:focus-within {
+  z-index: 2;
+}
+
+.phoneInput {
+  padding-left: 36px;
+}
+
+.phoneCountry {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+}
+
+.phoneFlag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  pointer-events: none;
+}
+
+.phoneChevron {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.phoneSelect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+}
+
+.phoneInfo {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  z-index: 3;
+  margin-top: -6px;
+  color: var(--text-tertiary);
+}
+
+.manualLink {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 15.6px;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--placeholder);
+  text-underline-offset: 3px;
+}
+
+/* Card fields */
+
+.cardNumber {
+  padding-right: 132px;
+}
+
+.cardBrands {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  margin-top: -8px;
+  pointer-events: none;
+}
+
+.cardBrand {
+  display: block;
+  width: 24px;
+  height: 16px;
+}
+
+.cardBrandCycle {
+  position: relative;
+  width: 24px;
+  height: 16px;
+}
+
+.cardBrandCycleIcon {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.cardBrandCycleOn {
+  opacity: 1;
+}
+
+.cvcInput {
+  padding-right: 48px;
+}
+
+.cvcIcon {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  z-index: 3;
+  margin-top: -8px;
+  color: var(--text);
+  pointer-events: none;
+}
+
+/* Checkboxes */
+
+.checkboxRow {
+  display: flex;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.checkbox {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  margin-right: 12px;
+}
+
+.checkboxInput {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.checkboxBox {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(2px * var(--zp-r-scale, 1));
+  background: var(--surface);
+  box-shadow: rgba(26, 26, 26, 0.6) 0px 0px 0px 1px, rgba(0, 0, 0, 0.07) 0px 2px 4px 0px,
+    rgba(0, 0, 0, 0.05) 0px 1px 1.5px 0px;
+  transition: box-shadow 0.1s ease;
+}
+
+.checkboxLight .checkboxBox {
+  box-shadow: var(--input-shadow);
+}
+
+.checkboxInput:focus-visible + .checkboxBox {
+  box-shadow: var(--focus-shadow);
+}
+
+.checkboxTick {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  z-index: 1;
+  color: var(--text-strong);
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: 40% 70%;
+  transition: opacity 0.12s ease, transform 0.18s cubic-bezier(0.3, 1.6, 0.6, 1);
+  pointer-events: none;
+}
+
+.checkboxTickOn {
+  opacity: 1;
+  transform: none;
+}
+
+.checkboxLabel {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 21px;
+}
+
+.billingSame {
+  margin-top: 17px;
+}
+
+.businessCheckbox {
+  margin-top: 29px;
+  margin-bottom: 12px;
+}
+
+.businessCheckbox .checkboxLabel {
+  line-height: 18px;
+}
+
+.businessCheckbox .checkbox {
+  margin-top: 1px;
+}
+
+/* Accordion */
+
+.accordion {
+  overflow: hidden;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  background: var(--surface);
+  box-shadow: var(--input-shadow);
+}
+
+.accordionItem + .accordionItem {
+  border-top: 1px solid var(--hairline);
+}
+
+.accordionHeader {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 50px;
+  padding: 0 20px;
+  color: var(--text-strong);
+}
+
+.accordionHeaderMulti {
+  padding: 0 16px;
+}
+
+.radio {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--radio-ring) 0px 0px 0px 1px inset;
+  transition: box-shadow 0.15s ease;
+}
+
+.radioOn {
+  box-shadow: var(--text-strong) 0px 0px 0px 5px inset;
+}
+
+.radioOn::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.methodIconBox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-width: 16px;
+  margin-right: 12px;
+}
+
+.methodIcon {
+  width: 16px;
+  height: 16px;
+  border-radius: calc(2px * var(--zp-r-scale, 1));
+}
+
+.methodIconWide {
+  width: 28px;
+  height: 16px;
+}
+
+.methodLabel {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+}
+
+.accordionBody {
+  padding: 0 16px 18px;
+}
+
+.accordionBodyMulti {
+  padding-top: 8px;
+}
+
+.redirectNotice {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 18.5px;
+}
+
+/* Link sign-up */
+
+.linkSignup {
+  margin-top: 23px;
+  padding: 12px;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  background: var(--surface);
+  box-shadow: var(--input-shadow);
+}
+
+.linkSignupRow .checkbox {
+  margin-top: 1px;
+}
+
+.linkSignupRow .checkboxLabel {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0;
+}
+
+.linkSignupTitle {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+}
+
+.linkSignupBody {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 16.9px;
+}
+
+.linkSignupPhone {
+  margin: 12px 0 0 28px;
+}
+
+.dottedLink {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+/* Terms, button, footer */
+
+.terms {
+  margin-top: 24px;
+}
+
+.termsItem {
+  margin-bottom: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 17px;
+  text-align: center;
+}
+
+.termsLink {
+  text-decoration: underline;
+  text-decoration-color: var(--text-quaternary);
+  text-underline-offset: 2px;
+}
+
+.submit {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 55px;
+  overflow: hidden;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  background: var(--accent);
+  box-shadow: rgba(50, 50, 93, 0.1) 0px 0px 0px 1px inset, rgba(50, 50, 93, 0.1) 0px 2px 5px 0px,
+    rgba(0, 0, 0, 0.07) 0px 1px 1px 0px;
+  color: var(--accent-text);
+  font-size: 16px;
+  line-height: 18.4px;
+  text-align: center;
+  transition: box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.submit:hover {
+  filter: brightness(0.97);
+}
+
+.submit:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-shadow);
+}
+
+.submitLabel {
+  display: block;
+  font-weight: 500;
+  transition: opacity 0.2s ease, transform 0.3s ease;
+}
+
+.submitSpinner {
+  position: absolute;
+  top: 18px;
+  right: 17px;
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  transform: translateX(16px);
+  transition: opacity 0.2s ease, transform 0.3s ease, right 0.3s ease;
+}
+
+.submitSpinner svg {
+  width: 18px;
+  height: 18px;
+}
+
+.submitSpinner ellipse {
+  stroke-width: 2;
+  stroke-dasharray: 45 20;
+  stroke-linecap: round;
+  transform-origin: 12px 12px;
+}
+
+.submitCheck {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 14px;
+  margin: -7px 0 0 -11px;
+  opacity: 0;
+}
+
+.submitCheck path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+}
+
+.submitProcessing,
+.submitSuccess {
+  cursor: default;
+}
+
+.submitProcessing .submitLabel {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+
+.submitProcessing .submitSpinner {
+  opacity: 1;
+  transform: none;
+}
+
+.submitProcessing .submitSpinner svg {
+  animation: spin 0.9s linear infinite;
+}
+
+.submitSuccess .submitLabel {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+
+.submitSuccess .submitSpinner {
+  right: calc(50% - 9px);
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.submitSuccess .submitCheck {
+  opacity: 1;
+}
+
+.submitSuccess .submitCheck path {
+  animation: drawCheck 0.4s 0.15s ease-out forwards;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.policy {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.policyButton {
+  display: flex;
+  align-items: center;
+  color: var(--text-footer);
+  font-size: 12px;
+  line-height: 13.8px;
+}
+
+.policyIcon {
+  margin-right: 8px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 19px;
+  color: var(--text-footer);
+  font-size: 12px;
+  line-height: 15.6px;
+}
+
+.poweredBy {
+  display: flex;
+  align-items: center;
+  height: 17px;
+  white-space: nowrap;
+}
+
+/* Divider only when legal links follow. */
+.poweredBy:has(+ .footerLinks) {
+  padding-right: 15px;
+  border-right: 1px solid var(--text-secondary);
+}
+
+.poweredByLogo {
+  width: 33px;
+  height: 15px;
+  margin: 1px 0 0 4px;
+}
+
+.footerLinks {
+  display: flex;
+  gap: 17px;
+  padding-left: 16px;
+}
+
+.footerLink {
+  color: var(--text-footer);
+  font-size: 12px;
+  line-height: 15.6px;
+  white-space: nowrap;
+}
+
+/* ---------- Desktop: two columns ---------- */
+
+@media (min-width: 992px) {
+  .root {
+    --input-height: 36px;
+    --input-font: 14px;
+    --input-line: 21px;
+  }
+
+  .root::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 50%;
+    z-index: 0;
+    background: var(--surface);
+    box-shadow: rgba(0, 0, 0, 0.18) 15px 0px 30px 0px;
+    animation: panelIn 0.5s ease both;
+  }
+
+  .summaryRight .app {
+    flex-direction: row-reverse;
+  }
+
+  .summaryRight::before {
+    right: 50%;
+    left: 0;
+    box-shadow: rgba(0, 0, 0, 0.18) -15px 0px 30px 0px;
+  }
+
+  .app {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 920px;
+    margin: 0 auto;
+    padding-top: 48px;
+  }
+
+  .overview {
+    flex: none;
+    width: 380px;
+    background: transparent;
+  }
+
+  .header {
+    height: 28px;
+    padding: 0;
+    background: transparent;
+  }
+
+  .headerInner {
+    max-width: none;
+  }
+
+  .businessLink {
+    margin-left: -20px;
+  }
+
+  .viewDetails,
+  .mobileExtras,
+  .mobileProductImage,
+  .sheet,
+  .sheetBackdrop {
+    display: none;
+  }
+
+  .overviewBody {
+    max-width: none;
+    padding: 32px 0 40px;
+    text-align: left;
+  }
+
+  .summaryAmountRow {
+    align-items: flex-start;
+    justify-content: flex-start;
+    margin-top: 1px;
+  }
+
+  .summaryAmount {
+    font-size: 36px;
+    line-height: 46.8px;
+  }
+
+  .summaryInterval {
+    width: min-content;
+    margin: 3px 0 0 8px;
+    white-space: normal;
+  }
+
+  .desktopDetails {
+    display: block;
+    margin-top: 47px;
+  }
+
+  .payment {
+    flex: none;
+    width: 380px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .paymentInner {
+    max-width: none;
+  }
+
+  .divider {
+    margin-top: 23px;
+  }
+
+  .section.afterExpress {
+    margin-top: 16px;
+  }
+
+  .contactSection.afterExpress {
+    margin-top: 24px;
+  }
+
+  .contactHeading {
+    display: block;
+  }
+
+  .paymentMethodSection {
+    margin-top: 28px;
+  }
+
+  .linkSignup {
+    padding: 8px 12px;
+  }
+
+  .footer {
+    padding-bottom: 48px;
+  }
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * The host app ships a global `button:not(...) { background: transparent
+ * !important }`. `:is(.x, #_)` lifts these to id specificity so they win.
+ */
+:is(.applePay, #_) {
+  background: rgb(0, 0, 0) !important;
+}
+
+:is(.linkButton, #_) {
+  background: rgb(0, 214, 111) !important;
+}
+
+:is(.submit, #_) {
+  background: var(--accent) !important;
+}
+
+:is(.promoButton, .summaryAction, #_) {
+  background: var(--panel-fill) !important;
+}
+
+:is(.promoButton, .summaryAction, #_):hover {
+  background: var(--panel-fill-hover) !important;
+}
+
+
+/* ── Dark appearance (theme.appearance = dark, or auto + OS dark) ── */
+:global([data-zp-dark='true']) .root {
+  --text: rgba(255, 255, 255, 0.92);
+  --text-strong: rgb(255, 255, 255);
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-tertiary: rgba(255, 255, 255, 0.6);
+  --text-quaternary: rgba(255, 255, 255, 0.45);
+  --text-disabled: rgba(255, 255, 255, 0.35);
+  --text-footer: rgba(255, 255, 255, 0.7);
+  --placeholder: rgba(255, 255, 255, 0.4);
+  --hairline: rgba(255, 255, 255, 0.12);
+  --fill: rgba(255, 255, 255, 0.08);
+  --surface: #15181f;
+  --surface-subtle: #1c2029;
+  --input-ring: rgba(255, 255, 255, 0.16);
+  --radio-ring: rgba(255, 255, 255, 0.4);
+  --input-shadow: var(--input-ring) 0px 0px 0px 1px, rgba(0, 0, 0, 0.3) 0px 2px 4px 0px;
+  color-scheme: dark;
+}

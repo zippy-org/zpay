@@ -1,0 +1,38 @@
+{
+  "name": "@zpay/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "dev": "tsx scripts/demo-monero.ts",
+    "check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "@scure/base": "^2.4.0",
+    "@scure/bip32": "^2.4.0",
+    "@scure/bip39": "^2.4.0",
+    "@scure/btc-signer": "^2.4.1",
+    "@zpay/db": "workspace:*",
+    "bcryptjs": "3.0.3",
+    "decimal.js": "10.6.0",
+    "nodemailer": "^7.0.13",
+    "otplib": "12.0.1",
+    "viem": "^2.38.6",
+    "zod": "3.25.76",
+    "@zpay/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^7.0.2",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

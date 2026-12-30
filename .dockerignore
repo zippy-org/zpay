@@ -1,0 +1,16 @@
+**/node_modules
+**/.next
+**/.next-build
+**/.turbo
+**/coverage
+**/*.log
+**/tsconfig.tsbuildinfo
+.git
+.env
+.env.*
+!.env.example
+.dev-credentials*
+research
+data
+backups
+docs/screenshots

@@ -1,0 +1,83 @@
+.methodSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qty select {
+  height: 26px;
+  padding: 0 22px 0 8px;
+  border: 0;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  background: var(--panel-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23697386' stroke-width='1.6' d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E") no-repeat right 7px center;
+  color: var(--panel-strong);
+  font: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+.customAmount {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--panel-muted);
+  font-size: 13px;
+}
+.customAmount input {
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(6px * var(--zp-r-scale, 1));
+  background: var(--panel-fill);
+  color: var(--panel-strong);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  outline: none;
+}
+.customAmount input:focus {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.chipClose {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.invalid {
+  box-shadow: 0 0 0 1px #df1b41 !important;
+}
+.error {
+  margin-top: 6px;
+  color: #df1b41;
+  font-size: 13px;
+}
+.optional {
+  font-weight: 400;
+  opacity: 0.6;
+}
+.terms {
+  display: flex;
+  flex-direction: column;
+}
+.wordmark {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.secure {
+  margin: 16px 0 0;
+  color: rgba(26, 26, 26, 0.5);
+  font-size: 12px;
+  text-align: center;
+}
+.footerText {
+  margin: 16px 0 0;
+  color: rgba(26, 26, 26, 0.6);
+  font-size: 13px;
+  text-align: center;
+}

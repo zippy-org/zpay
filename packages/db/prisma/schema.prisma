@@ -1,0 +1,821 @@
+// ZPay data model. Money conventions:
+//  - fiat amounts: Decimal(20, 8) in major units ("49.99")
+//  - crypto amounts: Decimal(78, 0) in atomic units (satoshis, wei, lamports…)
+// Every merchant-owned object carries storeId + livemode (test/live isolation).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── Accounts ─────────────────────────────
+
+model User {
+  id            String    @id
+  email         String    @unique
+  name          String    @default("")
+  passwordHash  String
+  isServerAdmin Boolean   @default(false)
+  disabledAt    DateTime?
+  totpSecret    String? // encrypted
+  totpEnabled   Boolean   @default(false)
+  recoveryCodes String[] // sha256 hashes
+  locale        String    @default("en")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  memberships    Membership[]
+  sessions       Session[]
+  passwordResets PasswordReset[]
+}
+
+model Session {
+  id               String   @id // sha256(token)
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  twoFactorPending Boolean  @default(false)
+  ip               String   @default("")
+  userAgent        String   @default("")
+  expiresAt        DateTime
+  lastSeenAt       DateTime @default(now())
+  createdAt        DateTime @default(now())
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String    @id // sha256(token)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model LoginAttempt {
+  id        String   @id
+  key       String // email or ip
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+model Store {
+  id                  String   @id
+  name                String
+  defaultCurrency     String   @default("USD")
+  timezone            String   @default("UTC")
+  supportEmail        String   @default("")
+  supportUrl          String   @default("")
+  websiteUrl          String   @default("")
+  termsUrl            String   @default("")
+  privacyUrl          String   @default("")
+  statementDescriptor String   @default("")
+  logoUrl             String   @default("")
+  iconUrl             String   @default("")
+  brandColor          String   @default("#8544FA")
+  /// Checkout & payment defaults (see core/src/stores/settings.ts)
+  settings            Json     @default("{}")
+  invoiceCounter      Int      @default(0)
+  onboardedAt         DateTime?
+  archivedAt          DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  memberships Membership[]
+  invitations Invitation[]
+}
+
+model Membership {
+  id        String   @id
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String // owner | admin | developer | analyst | support
+  createdAt DateTime @default(now())
+
+  @@unique([storeId, userId])
+  @@index([userId])
+}
+
+model Invitation {
+  id          String    @id // sha256(token)
+  storeId     String
+  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  email       String
+  role        String
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([storeId])
+}
+
+model AuditLog {
+  id         String   @id
+  storeId    String?
+  userId     String?
+  apiKeyId   String?
+  action     String // e.g. wallet.created, api_key.revoked
+  targetType String   @default("")
+  targetId   String   @default("")
+  data       Json     @default("{}")
+  ip         String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([storeId, createdAt])
+}
+
+model ServerSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+// ───────────────────────────── Wallets & chains ─────────────────────────────
+
+model Wallet {
+  id            String    @id
+  storeId       String
+  livemode      Boolean
+  chain         String // chain id from the asset registry: bitcoin, ethereum, tron…
+  kind          String // xpub | smartsweep | memo | lightning | monero
+  label         String    @default("")
+  /// Kind-specific configuration (xpub, script type, collector, node URL…). Secrets are encrypted.
+  config        Json      @default("{}")
+  /// Asset codes accepted on this wallet (e.g. ["USDT_ETHEREUM","ETH"]).
+  assets        String[]
+  confirmations Int? // overrides chain default
+  nextIndex     Int       @default(0)
+  enabled       Boolean   @default(true)
+  archivedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  addresses DerivedAddress[]
+
+  @@index([storeId, livemode, chain])
+}
+
+model DerivedAddress {
+  id            String    @id
+  walletId      String
+  wallet        Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  chain         String
+  index         Int
+  address       String
+  /// available → reserved (assigned to an invoice) → used (received funds)
+  status        String    @default("reserved")
+  invoiceId     String?
+  reservedUntil DateTime?
+  firstSeenAt   DateTime?
+  sweptAt       DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@unique([walletId, index])
+  @@index([chain, address])
+  @@index([walletId, status])
+}
+
+model CustomToken {
+  id        String   @id
+  storeId   String
+  livemode  Boolean
+  chain     String
+  symbol    String
+  name      String
+  contract  String
+  decimals  Int
+  createdAt DateTime @default(now())
+
+  @@unique([storeId, livemode, chain, contract])
+}
+
+model ChainState {
+  id         String   @id // `${chain}:${network}`
+  lastBlock  BigInt?
+  cursor     Json     @default("{}")
+  healthy    Boolean  @default(true)
+  error      String   @default("")
+  latencyMs  Int      @default(0)
+  lastSyncAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Rate {
+  id        String   @id // "BTC/USD"
+  rate      Decimal  @db.Decimal(38, 18)
+  sources   Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+// ───────────────────────────── Catalog ─────────────────────────────
+
+model Product {
+  id          String   @id
+  storeId     String
+  livemode    Boolean
+  name        String
+  description String   @default("")
+  images      String[]
+  unitLabel   String   @default("")
+  active      Boolean  @default(true)
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  prices Price[]
+
+  @@index([storeId, livemode, createdAt])
+}
+
+model Price {
+  id             String   @id
+  storeId        String
+  livemode       Boolean
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  active         Boolean  @default(true)
+  nickname       String   @default("")
+  currency       String
+  /// null when customUnitAmount is set (pay what you want)
+  unitAmount     Decimal? @db.Decimal(20, 8)
+  /// { minimum?, maximum?, preset? }
+  customUnitAmount Json?
+  type           String // one_time | recurring
+  interval       String? // day | week | month | year
+  intervalCount  Int      @default(1)
+  trialDays      Int      @default(0)
+  metadata       Json     @default("{}")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([storeId, livemode, productId])
+}
+
+model Coupon {
+  id               String    @id
+  storeId          String
+  livemode         Boolean
+  name             String
+  percentOff       Decimal?  @db.Decimal(6, 3)
+  amountOff        Decimal?  @db.Decimal(20, 8)
+  currency         String?
+  duration         String // once | repeating | forever
+  durationInCycles Int?
+  maxRedemptions   Int?
+  timesRedeemed    Int       @default(0)
+  redeemBy         DateTime?
+  valid            Boolean   @default(true)
+  metadata         Json      @default("{}")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  promotionCodes PromotionCode[]
+
+  @@index([storeId, livemode])
+}
+
+model PromotionCode {
+  id             String    @id
+  storeId        String
+  livemode       Boolean
+  couponId       String
+  coupon         Coupon    @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  code           String
+  active         Boolean   @default(true)
+  maxRedemptions Int?
+  timesRedeemed  Int       @default(0)
+  expiresAt      DateTime?
+  firstTimeOnly  Boolean   @default(false)
+  minimumAmount  Decimal?  @db.Decimal(20, 8)
+  createdAt      DateTime  @default(now())
+
+  @@unique([storeId, livemode, code])
+}
+
+model PaymentLink {
+  id                  String   @id
+  storeId             String
+  livemode            Boolean
+  slug                String   @unique
+  active              Boolean  @default(true)
+  name                String   @default("")
+  /// [{ priceId, quantity, adjustableQuantity: { enabled, minimum, maximum } }]
+  lineItems           Json
+  allowPromotionCodes Boolean  @default(false)
+  /// { type: "hosted" | "redirect", url?, message? }
+  afterCompletion     Json     @default("{\"type\":\"hosted\"}")
+  /// { email, name, phone, address, terms, customFields: [] }
+  collect             Json     @default("{}")
+  allowedAssets       String[]
+  themeId             String?
+  maxRedemptions      Int?
+  timesRedeemed       Int      @default(0)
+  metadata            Json     @default("{}")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([storeId, livemode])
+}
+
+// ───────────────────────────── Customers ─────────────────────────────
+
+model Customer {
+  id        String    @id
+  storeId   String
+  livemode  Boolean
+  email     String    @default("")
+  name      String    @default("")
+  phone     String    @default("")
+  address   Json?
+  metadata  Json      @default("{}")
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  balances     CustomerBalance[]
+  transactions BalanceTransaction[]
+
+  @@index([storeId, livemode, email])
+}
+
+model CustomerBalance {
+  id         String   @id
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  currency   String
+  amount     Decimal  @default(0) @db.Decimal(20, 8)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([customerId, currency])
+}
+
+model BalanceTransaction {
+  id          String   @id
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  currency    String
+  /// signed: positive = credit, negative = debit
+  amount      Decimal  @db.Decimal(20, 8)
+  balanceAfter Decimal @db.Decimal(20, 8)
+  type        String // adjustment | overpayment | topup | subscription_charge | refund_credit
+  description String   @default("")
+  invoiceId   String?
+  createdAt   DateTime @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+model PortalSession {
+  id         String   @id // sha256(token)
+  storeId    String
+  livemode   Boolean
+  customerId String
+  returnUrl  String   @default("")
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+}
+
+// ───────────────────────────── Checkout & invoices ─────────────────────────────
+
+model CheckoutSession {
+  id                  String    @id
+  storeId             String
+  livemode            Boolean
+  status              String // open | complete | expired
+  mode                String // payment | subscription
+  currency            String
+  /// resolved snapshot [{ priceId, productId, name, description, image, unitAmount, quantity, recurring }]
+  lineItems           Json
+  amountSubtotal      Decimal   @db.Decimal(20, 8)
+  amountDiscount      Decimal   @default(0) @db.Decimal(20, 8)
+  amountTotal         Decimal   @db.Decimal(20, 8)
+  customerId          String?
+  customerEmail       String    @default("")
+  /// { name, email, phone, address, customFields }
+  customerDetails     Json      @default("{}")
+  collect             Json      @default("{}")
+  successUrl          String    @default("")
+  cancelUrl           String    @default("")
+  paymentLinkId       String?
+  invoiceId           String?
+  subscriptionId      String?
+  promotionCodeId     String?
+  allowPromotionCodes Boolean   @default(false)
+  allowedAssets       String[]
+  themeId             String?
+  locale              String    @default("auto")
+  clientReferenceId   String    @default("")
+  metadata            Json      @default("{}")
+  expiresAt           DateTime
+  completedAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([storeId, livemode, createdAt])
+}
+
+model Invoice {
+  id                String    @id
+  storeId           String
+  livemode          Boolean
+  number            String
+  status            String // open | processing | paid | expired | canceled | invalid
+  exception         String    @default("none") // none | underpaid | overpaid | paid_late | marked
+  kind              String    @default("standard") // standard | topup
+  billingReason     String    @default("manual") // manual | checkout | subscription_create | subscription_cycle | topup
+  currency          String
+  amount            Decimal   @db.Decimal(20, 8)
+  /// fiat-equivalent received, at locked rates
+  amountPaid        Decimal   @default(0) @db.Decimal(20, 8)
+  /// fiat-equivalent confirmed
+  amountConfirmed   Decimal   @default(0) @db.Decimal(20, 8)
+  /// part settled from the customer balance
+  amountFromBalance Decimal   @default(0) @db.Decimal(20, 8)
+  /// overpayment already credited/refunded (keeps overpayment handling idempotent)
+  overpaymentHandled Decimal  @default(0) @db.Decimal(20, 8)
+  description       String    @default("")
+  orderId           String    @default("")
+  lineItems         Json      @default("[]")
+  metadata          Json      @default("{}")
+  customerId        String?
+  customerEmail     String    @default("")
+  subscriptionId    String?
+  checkoutSessionId String?
+  allowedAssets     String[]
+  toleranceBps      Int       @default(0)
+  confirmationsOverride Int?
+  redirectUrl       String    @default("")
+  themeId           String?
+  locale            String    @default("auto")
+  expiresAt         DateTime
+  monitoringUntil   DateTime
+  paidAt            DateTime?
+  canceledAt        DateTime?
+  invalidatedAt     DateTime?
+  markedReason      String    @default("")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  options  PaymentOption[]
+  payments Payment[]
+
+  @@unique([storeId, livemode, number])
+  @@index([storeId, livemode, createdAt])
+  @@index([status, expiresAt])
+  @@index([status, monitoringUntil])
+}
+
+model PaymentOption {
+  id               String    @id
+  invoiceId        String
+  invoice          Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  asset            String // registry code, e.g. USDT_TRON
+  chain            String
+  network          String // mainnet | testnet
+  walletId         String?
+  derivedAddressId String?
+  address          String
+  memo             String    @default("") // destination tag, comment, solana reference…
+  paymentUri       String
+  /// crypto amount due when quoted (atomic units)
+  amountAtomic     Decimal   @db.Decimal(78, 0)
+  /// fiat amount covered by this quote
+  amountFiat       Decimal   @db.Decimal(20, 8)
+  rate             Decimal   @db.Decimal(38, 18)
+  networkFeeAtomic Decimal   @default(0) @db.Decimal(78, 0)
+  quoteExpiresAt   DateTime
+  /// baseline balance when assigned (balance-based detection)
+  baselineAtomic   Decimal   @default(0) @db.Decimal(78, 0)
+  extra            Json      @default("{}")
+  active           Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+
+  @@index([chain, network, address])
+  @@index([invoiceId, active])
+}
+
+model Payment {
+  id                    String    @id
+  storeId               String
+  livemode              Boolean
+  invoiceId             String?
+  invoice               Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  paymentOptionId       String?
+  asset                 String
+  chain                 String
+  network               String
+  txid                  String
+  outputIndex           Int       @default(0)
+  fromAddress           String    @default("")
+  toAddress             String
+  amountAtomic          Decimal   @db.Decimal(78, 0)
+  amountFiat            Decimal   @db.Decimal(20, 8)
+  rate                  Decimal   @db.Decimal(38, 18)
+  confirmations         Int       @default(0)
+  requiredConfirmations Int       @default(1)
+  blockNumber           BigInt?
+  blockHash             String    @default("")
+  status                String // pending | confirmed | failed | reorged
+  detectedBy            String    @default("scan") // scan | balance | simulator | node
+  simulated             Boolean   @default(false)
+  wrongNetwork          Boolean   @default(false)
+  detectedAt            DateTime  @default(now())
+  confirmedAt           DateTime?
+  raw                   Json      @default("{}")
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([chain, network, txid, outputIndex, toAddress])
+  @@index([storeId, livemode, detectedAt])
+  @@index([status])
+}
+
+// ───────────────────────────── Subscriptions ─────────────────────────────
+
+model Subscription {
+  id                 String    @id
+  storeId            String
+  livemode           Boolean
+  customerId         String
+  status             String // incomplete | trialing | active | past_due | canceled | unpaid | paused
+  priceId            String
+  productId          String
+  quantity           Int       @default(1)
+  currency           String
+  unitAmount         Decimal   @db.Decimal(20, 8)
+  interval           String
+  intervalCount      Int       @default(1)
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  trialStart         DateTime?
+  trialEnd           DateTime?
+  cancelAtPeriodEnd  Boolean   @default(false)
+  canceledAt         DateTime?
+  cancellationReason String    @default("")
+  endedAt            DateTime?
+  pausedAt           DateTime?
+  /// charge_balance_then_invoice | send_invoice
+  collectionMethod   String    @default("charge_balance_then_invoice")
+  graceDays          Int       @default(3)
+  latestInvoiceId    String?
+  couponId           String?
+  discountCyclesLeft Int?
+  nextActionAt       DateTime?
+  lastReminderAt     DateTime?
+  metadata           Json      @default("{}")
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([storeId, livemode, status])
+  @@index([nextActionAt])
+}
+
+// ───────────────────────────── Refunds & payouts ─────────────────────────────
+
+model Refund {
+  id                 String    @id
+  storeId            String
+  livemode           Boolean
+  invoiceId          String
+  amount             Decimal   @db.Decimal(20, 8)
+  currency           String
+  /// asset the refund will be paid in (defaults to the asset paid)
+  asset              String
+  status             String // pending_claim | claimed | approved | sent | canceled | failed
+  reason             String    @default("requested_by_customer")
+  note               String    @default("")
+  claimToken         String    @unique
+  destinationAddress String    @default("")
+  destinationMemo    String    @default("")
+  claimedAt          DateTime?
+  payoutId           String?
+  expiresAt          DateTime
+  metadata           Json      @default("{}")
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([storeId, livemode, createdAt])
+}
+
+model Payout {
+  id           String    @id
+  storeId      String
+  livemode     Boolean
+  asset        String
+  chain        String
+  network      String
+  amountAtomic Decimal   @db.Decimal(78, 0)
+  destination  String
+  memo         String    @default("")
+  status       String // pending | approved | processing | sent | confirmed | failed | canceled
+  source       String    @default("manual") // manual | refund | sweep | auto
+  refundId     String?
+  txid         String    @default("")
+  error        String    @default("")
+  approvedById String?
+  description  String    @default("")
+  sentAt       DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([storeId, livemode, createdAt])
+}
+
+model Sweep {
+  id         String   @id
+  storeId    String
+  livemode   Boolean
+  walletId   String
+  chain      String
+  network    String
+  addresses  String[]
+  tokens     String[]
+  status     String // pending | submitted | confirmed | failed
+  txid       String   @default("")
+  error      String   @default("")
+  initiator  String   @default("merchant") // merchant | hot_wallet
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([storeId, livemode, createdAt])
+}
+
+// ───────────────────────────── Branding ─────────────────────────────
+
+model Theme {
+  id        String   @id
+  storeId   String
+  name      String
+  template  String // stripe | shopify | minimal
+  config    Json     @default("{}")
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([storeId])
+}
+
+// ───────────────────────────── Developers ─────────────────────────────
+
+model ApiKey {
+  id          String    @id
+  storeId     String
+  livemode    Boolean
+  type        String // secret | publishable | restricted
+  name        String    @default("")
+  prefix      String
+  keyHash     String    @unique
+  /// for publishable keys the full token is not secret and is kept to display it
+  token       String    @default("")
+  scopes      String[]
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+
+  @@index([storeId, livemode])
+}
+
+model IdempotencyKey {
+  id             String   @id
+  apiKeyId       String
+  key            String
+  requestHash    String
+  responseStatus Int
+  responseBody   Json
+  createdAt      DateTime @default(now())
+
+  @@unique([apiKeyId, key])
+}
+
+model ApiRequestLog {
+  id         String   @id
+  storeId    String
+  livemode   Boolean
+  apiKeyId   String?
+  method     String
+  path       String
+  status     Int
+  durationMs Int
+  ip         String   @default("")
+  requestId  String
+  idempotencyKey String @default("")
+  error      String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([storeId, livemode, createdAt])
+}
+
+model Event {
+  id         String   @id
+  storeId    String
+  livemode   Boolean
+  type       String
+  objectType String
+  objectId   String
+  data       Json
+  createdAt  DateTime @default(now())
+
+  deliveries WebhookDelivery[]
+
+  @@index([storeId, livemode, createdAt])
+  @@index([objectId])
+}
+
+model WebhookEndpoint {
+  id             String    @id
+  storeId        String
+  livemode       Boolean
+  url            String
+  description    String    @default("")
+  enabledEvents  String[]
+  secret         String // encrypted
+  /// Rotated-out secret, still signed with until previousSecretExpiresAt (zero-downtime rotation).
+  previousSecret          String    @default("") // encrypted
+  previousSecretExpiresAt DateTime?
+  status         String    @default("enabled") // enabled | disabled
+  disabledReason String    @default("")
+  failingSince   DateTime?
+  metadata       Json      @default("{}")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  deliveries WebhookDelivery[]
+
+  @@index([storeId, livemode])
+}
+
+model WebhookDelivery {
+  id             String          @id
+  endpointId     String
+  endpoint       WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  eventId        String
+  event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  status         String // pending | succeeded | failed
+  attempts       Int             @default(0)
+  nextAttemptAt  DateTime?
+  lastAttemptAt  DateTime?
+  responseStatus Int?
+  responseBody   String          @default("")
+  durationMs     Int?
+  error          String          @default("")
+  createdAt      DateTime        @default(now())
+
+  @@index([status, nextAttemptAt])
+  @@index([endpointId, createdAt])
+}
+
+// ───────────────────────────── Notifications ─────────────────────────────
+
+model NotificationChannel {
+  id        String   @id
+  storeId   String
+  type      String // email | telegram | discord | slack
+  name      String   @default("")
+  config    Json // encrypted secrets inside
+  events    String[]
+  enabled   Boolean  @default(true)
+  lastError String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([storeId])
+}
+
+model Notification {
+  id        String    @id
+  storeId   String
+  livemode  Boolean   @default(true)
+  type      String
+  title     String
+  body      String    @default("")
+  link      String    @default("")
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([storeId, createdAt])
+}
+
+model OutboxMessage {
+  id            String    @id
+  kind          String // email | telegram | discord | slack
+  payload       Json
+  status        String    @default("pending") // pending | sent | failed
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  error         String    @default("")
+  sentAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([status, nextAttemptAt])
+}

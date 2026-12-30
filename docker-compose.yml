@@ -1,0 +1,68 @@
+# ZPay production stack: PostgreSQL + web + worker + Caddy (automatic HTTPS).
+# Configure .env (scripts/zpay.sh install does it for you), then: docker compose up -d
+name: zpay
+
+x-env: &env
+  DATABASE_URL: postgresql://zpay:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/zpay
+  ZPAY_PUBLIC_URL: ${ZPAY_PUBLIC_URL:?set ZPAY_PUBLIC_URL in .env}
+  ZPAY_MASTER_KEY: ${ZPAY_MASTER_KEY:?set ZPAY_MASTER_KEY in .env}
+  ZPAY_ADMIN_EMAIL: ${ZPAY_ADMIN_EMAIL:-}
+  SMTP_URL: ${SMTP_URL:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+  TRONGRID_API_KEY: ${TRONGRID_API_KEY:-}
+  WEBHOOK_ALLOW_PRIVATE: ${WEBHOOK_ALLOW_PRIVATE:-0}
+  ZPAY_DATA_DIR: /data
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zpay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: zpay
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zpay -d zpay"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    build: { context: ., target: worker }
+    image: zpay-worker:latest
+    restart: unless-stopped
+    environment:
+      <<: *env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    build: { context: ., target: web }
+    image: zpay-web:latest
+    restart: unless-stopped
+    environment:
+      <<: *env
+    volumes: [uploads:/data]
+    depends_on:
+      postgres: { condition: service_healthy }
+      worker: { condition: service_started }
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      ZPAY_DOMAIN: ${ZPAY_DOMAIN:?set ZPAY_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [web]
+
+volumes:
+  postgres:
+  uploads:
+  caddy-data:
+  caddy-config:

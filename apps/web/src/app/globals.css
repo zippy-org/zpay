@@ -1,0 +1,199 @@
+/* Zippy brand kit fonts (brand-kit/fonts), self-hosted. */
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/PlusJakartaSans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/PlusJakartaSans-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/PlusJakartaSans-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/PlusJakartaSans-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/PlusJakartaSans-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Stripe-grade neutrals from PayMask + ZPay brand color from the Zippy brand kit (tokens/tokens.css). */
+@layer base {
+  :root {
+    --background: #ffffff;
+    --foreground: #1a2c44;
+    --card: #ffffff;
+    --card-foreground: #1a2c44;
+    --popover: #ffffff;
+    --popover-foreground: #1a2c44;
+    /* ZPay brand (Zippy kit): zpay-fill #8544FA + on-zpay white; hover = gradient end */
+    --zpay: #8544fa;
+    --zpay-tint: #efe6fe;
+    --zpay-gradient-start: #ae76fc;
+    --zpay-gradient-end: #6b1efa;
+    --focus-ring: #0079d0;
+    --primary: #8544fa;
+    --primary-hover: #6b1efa;
+    --primary-foreground: #ffffff;
+    --secondary: #f6f8fa;
+    --secondary-foreground: #1a2c44;
+    --muted: #f6f8fa;
+    --muted-foreground: #687385;
+    --accent: #f5f7fa;
+    --accent-foreground: #1a2c44;
+    --destructive: #df1b41;
+    --destructive-foreground: #ffffff;
+    --border: #ebeef1;
+    --input: #d5dbe1;
+    --ring: #0079d0;
+    --chart-1: #8544fa;
+    --chart-2: #ae76fc;
+    --chart-3: #3b0f8c;
+    --chart-4: #c9b3f7;
+    --chart-5: #0094fe;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #1a2c44;
+    --sidebar-primary: #8544fa;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f5f7fa;
+    --sidebar-accent-foreground: #1a2c44;
+    --sidebar-border: #ebeef1;
+    --sidebar-ring: #0079d0;
+    --text-body: #414552;
+    --text-secondary: #3c4f69;
+    --text-subdued: #687385;
+    --text-disabled: #a3acba;
+    --border-strong: #d5dbe1;
+    --surface-subdued: #f6f8fa;
+    --surface-hover: #f5f7fa;
+    --brand-navy: #2a0d63;
+    --overlay: rgba(186, 200, 218, 0.7);
+    --success-fg: #217005;
+    --success-bg: #eafcdd;
+    --success-border: #a8f170;
+    --warning-fg: #a82c00;
+    --warning-bg: #fef9da;
+    --warning-border: #f9d872;
+    --danger-fg: #b3063d;
+    --danger-bg: #fff0f3;
+    --danger-border: #ffc2d0;
+    --info-fg: #0b4fb8;
+    --info-bg: #ebf2ff;
+    --info-border: #b8d0fb;
+    --neutral-fg: #545969;
+    --neutral-bg: #ebeef1;
+    --neutral-border: #d5dbe1;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-ui-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --radius: 0.5rem;
+    --shadow-2xs: 0px 1px 1px 0px rgba(0, 0, 0, 0.04);
+    --shadow-xs: 0px 1px 1px 0px rgba(0, 0, 0, 0.06), 0px 1px 2px 0px rgba(60, 66, 87, 0.08);
+    --shadow-sm: 0px 1px 1px 0px rgba(0, 0, 0, 0.08), 0px 2px 5px 0px rgba(60, 66, 87, 0.08);
+    --shadow: 0px 2px 5px 0px rgba(60, 66, 87, 0.08), 0px 1px 1px 0px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0px 0px 0px 1px rgba(136, 152, 170, 0.1), 0px 15px 35px 0px rgba(49, 49, 93, 0.1), 0px 5px 15px 0px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0px 0px 0px 1px rgba(136, 152, 170, 0.1), 0px 15px 35px 0px rgba(49, 49, 93, 0.1), 0px 5px 15px 0px rgba(0, 0, 0, 0.08);
+    --shadow-xl: 0px 0px 0px 1px rgba(136, 152, 170, 0.1), 0px 30px 60px -12px rgba(50, 50, 93, 0.25), 0px 18px 36px -18px rgba(0, 0, 0, 0.3);
+    --shadow-2xl: 0px 50px 100px -20px rgba(50, 50, 93, 0.25), 0px 30px 60px -30px rgba(0, 0, 0, 0.3);
+    --tracking-normal: 0em;
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  border-width: 0;
+  border-style: solid;
+  border-color: theme('borderColor.DEFAULT', currentColor);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  display: inline-block;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Dashboard scope — Stripe-grade typography and density. */
+.zp-app {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+.zp-app .font-mono,
+.zp-app code,
+.zp-app kbd {
+  font-family: var(--font-ui-mono);
+}
+.zp-app .tabular,
+.zp-app .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+.zp-app ::selection {
+  background: rgba(133, 68, 250, 0.18);
+}
+.zp-app :focus-visible {
+  outline: none;
+}
+
+/* Preflight is off: neutralise native control chrome with zero-specificity selectors. */
+@layer base {
+  :where(.zp-app) :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+  :where(.zp-app) :where(button) {
+    background-color: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  :where(.zp-app) :where(button:disabled) {
+    cursor: default;
+  }
+  :where(.zp-app) :where(table) {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+  :where(.zp-app) :where(h1, h2, h3, h4, h5, h6) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  :where(.zp-app) :where(ul, ol) {
+    list-style: none;
+  }
+}
+
+@keyframes zp-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.zp-shimmer {
+  background: linear-gradient(90deg, #f1f3f6 25%, #e6e9ee 37%, #f1f3f6 63%);
+  background-size: 400% 100%;
+  animation: zp-shimmer 1.4s ease infinite;
+}

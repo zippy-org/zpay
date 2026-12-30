@@ -1,0 +1,24 @@
+# Automatic HTTPS (Let's Encrypt) for the ZPay domain.
+{
+	email {$ACME_EMAIL}
+}
+
+{$ZPAY_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# Keep large uploads reasonable (logos, product images)
+	request_body {
+		max_size 10MB
+	}
+
+	reverse_proxy web:3000 {
+		header_up X-Forwarded-Proto {scheme}
+		health_uri /api/health
+		health_interval 30s
+	}
+}
